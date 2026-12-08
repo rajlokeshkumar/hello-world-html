@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Counter Playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#edf2fa;color:#17233a}main{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#dbeafe,transparent 65%)}main.dark{background:#111827;color:#f1f5f9}.card{width:min(100%,480px);background:#fff;border:1px solid #dce4f1;border-radius:24px;padding:28px;box-shadow:0 18px 60px #17233a12}.dark .card{background:#1f2937;border-color:#374151}.top,.controls,.step{display:flex;align-items:center;gap:10px}.top{justify-content:space-between}.tag{font-size:12px;letter-spacing:.12em;font-weight:700;color:#2563eb}.dark .tag{color:#93c5fd}h1{font-size:28px;margin:18px 0 8px}p{line-height:1.5;margin:0;color:#64748b}.dark p{color:#cbd5e1}.number{font-size:84px;line-height:1.2;font-weight:750;text-align:center;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:26px 0 20px}.controls button{flex:1;font-size:20px}button{font:inherit;font-weight:650;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#17233a;padding:12px;cursor:pointer}button:hover{filter:brightness(.96)}button:focus-visible,select:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}button.primary{background:#2563eb;color:white;border-color:#2563eb}.dark button:not(.primary),.dark select{background:#374151;color:#fff;border-color:#64748b}.step{justify-content:space-between;margin-top:22px;padding-top:20px;border-top:1px solid #cbd5e1}select{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:8px 14px;background:white}.stats{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:14px}.hint{font-size:12px;margin-top:20px}a{color:#2563eb}.dark a{color:#93c5fd}
+</style>
+</head>
+<body><div id="root"><p>Loading React…</p></div>
+<noscript>Please enable JavaScript to use this application.</noscript>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(function(){
+const root=document.getElementById('root');
+if(!window.React||!window.ReactDOM){root.textContent='React could not load. Please check your internet connection and reload.';return;}
+const h=React.createElement;
+function App(){
+const [count,setCount]=React.useState(0);
+const [step,setStep]=React.useState(1);
+const [actions,setActions]=React.useState(0);
+const [dark,setDark]=React.useState(false);
+function change(delta){setCount(n=>n+delta);setActions(n=>n+1);}
+function reset(){setCount(0);setActions(0);}
+return h('main',{className:dark?'dark':''},
+h('section',{className:'card','aria-label':'React counter'},
+h('div',{className:'top'},h('span',{className:'tag'},'REACT PLAYGROUND'),h('button',{onClick:()=>setDark(v=>!v),'aria-pressed':dark},dark?'Light mode':'Dark mode')),
+h('h1',null,'Counter playground'),
+h('p',null,'Experiment with React state. Pick a step, change the count and see it update instantly.'),
+h('div',{className:'number','aria-live':'polite'},count),
+h('div',{className:'controls'},
+h('button',{onClick:()=>change(-step),'aria-label':'Decrease count by '+step},'− '+step),
+h('button',{onClick:reset},'Reset'),
+h('button',{className:'primary',onClick:()=>change(step),'aria-label':'Increase count by '+step},'+ '+step)),
+h('div',{className:'step'},h('label',{htmlFor:'step'},'Step size'),h('select',{id:'step',value:step,onChange:e=>setStep(Number(e.target.value))},[1,5,10].map(n=>h('option',{key:n,value:n},n)))),
+h('div',{className:'stats'},h('p',null,'Actions: ',h('strong',null,actions)),h('p',null,'Status: ',h('strong',null,count===0?'Zero':count>0?'Positive':'Negative'))),
+h('p',{className:'hint'},'Built with React useState • ',h('a',{href:'/'},'Back to home'))));
+}
+ReactDOM.createRoot(root).render(h(App));
+})();
+</script></body></html>
