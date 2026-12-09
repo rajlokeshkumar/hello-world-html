@@ -26,152 +26,13 @@ code{color:#d5edff;font-size:.91em;overflow-wrap:anywhere}pre{white-space:pre-wr
 footer{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
 .react-flow__controls-button{padding:4px;border-radius:0;fill:var(--text)}
 @media(max-width:800px){main{padding-top:26px}.layout{grid-template-columns:1fr}.canvas{height:325px}aside{padding:18px}}
+.native-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;background:#151922}.native-map section{display:grid;align-content:start;gap:10px}.native-map h3{padding:8px 10px;background:#27362d;border-radius:8px;font-size:14px}.native-map button{text-align:left;min-height:54px;overflow-wrap:anywhere}.native-map button[aria-pressed=true]{background:#34473b}@media(max-width:450px){.native-map{grid-template-columns:1fr}.native-map button{min-height:42px}}
 </style>
 </head>
 <body>
 <div id="app"><main><h1>React Interview Map</h1><p role="status">Loading topic map…</p></main></div>
-<script type="module">
-import React, {useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import {ReactFlow, Background, Controls, Position, useNodesState} from '@xyflow/react';
 
-const topics = [
-  [
-    "Components, props, and state",
-    "Core React",
-    "How data flows between components, when to lift state, and how to update state without mutating it.",
-    [
-      [
-        "State updates",
-        "`count` starts at `0`. Inside one click handler, I call `setCount(count + 1)` twice. What will the screen show? How would you make it increment twice?",
-        "It shows `1` because both calls read `count` from the same render. Use `setCount(c => c + 1)` twice so each update builds on the previous one."
-      ],
-      [
-        "State ownership",
-        "A product filter lives in a sidebar. A results panel needs the current filter, and a toolbar button needs to clear it. Where would you put the state?",
-        "Put the filter in the closest common parent and pass down the value and callbacks. Ask what would change if users needed to bookmark or share the filtered view."
-      ]
-    ]
-  ],
-  [
-    "React hooks",
-    "Core React",
-    "`useState`, `useEffect`, `useRef`, and `useContext`. Effect dependencies, cleanup, and when to extract a custom hook.",
-    [
-      [
-        "Effect cleanup",
-        "A chat component subscribes to messages for a `roomId`. After switching rooms, messages from the previous room still appear. What would you inspect?",
-        "Check whether the effect depends on `roomId` and whether its cleanup unsubscribes the previous listener. Ask them to sketch where the subscription and cleanup go."
-      ],
-      [
-        "Derived state",
-        "A component receives `products` and uses an effect to store `filteredProducts` in state whenever the search term changes. A product is added, but it doesn’t appear until the user types again. How would you fix it?",
-        "Calculate the filtered list during render from the current `products` and search term. Ask what they’d do if the calculation became expensive. Listen for measuring before memoizing."
-      ]
-    ]
-  ],
-  [
-    "Rendering and list keys",
-    "Core React",
-    "What triggers a re-render, why stable keys matter, and when React preserves or resets component state.",
-    [
-      [
-        "List keys",
-        "Each row in an editable table has its own draft state. After sorting, the draft text appears on a different row. The code uses the array index as the key. What happened?",
-        "React associates the draft with the row’s position when the index is the key. A stable record ID lets the draft follow the record when it moves.",
-        "{users.map((user, index) => (\n  <EditableRow key={index} user={user} />\n))}",
-        "After sorting, which row shows the draft, and why? What one line would you change? How would you reproduce the bug and verify the fix?",
-        "Type a recognizable draft in one row, sort so that row moves, and verify the draft is still attached to the same user."
-      ]
-    ]
-  ],
-  [
-    "Redux Toolkit",
-    "State & data",
-    "Store, slices, actions, reducers, selectors, `useSelector`, and `useDispatch`. When to use Redux, Context, or local state.",
-    [
-      [
-        "Store decisions",
-        "In your last project, what did you put in the Redux store, what did you keep in component state, and why?",
-        "Listen for a concrete example. Shared client state with coordinated updates can belong in Redux. Keep drafts and UI state local when only one component or feature needs them."
-      ]
-    ]
-  ],
-  [
-    "API calls and server state",
-    "State & data",
-    "Loading and error states, caching, refetching, and stale responses. Familiarity with TanStack Query or RTK Query is useful.",
-    [
-      [
-        "Search request race",
-        "We have a product search box that calls an API as the user types. The user types `rea` and then `react`. The `react` response arrives first, then the slower `rea` response arrives and overwrites it. How would you fix this? Walk me through the implementation and how you’d test it.",
-        "Ensure only the latest relevant response updates the UI by canceling obsolete requests or ignoring stale responses. Write a test that deliberately resolves the requests in reverse order.",
-        null,
-        "What happens if the input is cleared? Can debouncing alone prevent responses from arriving out of order? What should the user see while a request is pending or if it fails?"
-      ]
-    ]
-  ],
-  [
-    "Forms",
-    "State & data",
-    "Controlled and uncontrolled inputs, validation, and async submission.",
-    [
-      [
-        "Async submission",
-        "How would you handle validation and submission for an editable form that saves to an API?",
-        "Explain where the input values live, show validation feedback, guard against duplicate submissions, and preserve the user’s input if saving fails."
-      ]
-    ]
-  ],
-  [
-    "Routing",
-    "Application quality",
-    "Route parameters, nested routes, navigation, and storing filters in the URL.",
-    [
-      [
-        "Shareable filters",
-        "How would you let someone share a link to a filtered orders dashboard?",
-        "Store shareable filters in URL search parameters. Read them when the page opens, define defaults, and account for browser Back and Forward navigation."
-      ]
-    ]
-  ],
-  [
-    "Performance",
-    "Application quality",
-    "React DevTools Profiler, `React.memo`, `useMemo`, `useCallback`, and when they actually help.",
-    [
-      [
-        "Slow search input",
-        "Typing into a search box feels slow. Its parent renders a chart and a results table. How would you find out what’s slowing it down?",
-        "Reproduce the lag and profile the interaction. Identify which work is expensive, then consider moving input state closer to where it’s used or memoizing expensive work. Ask how they’d verify the improvement."
-      ]
-    ]
-  ],
-  [
-    "Testing",
-    "Application quality",
-    "Testing user interactions and async behavior with React Testing Library.",
-    [
-      [
-        "Failed save",
-        "How would you test a form that validates input, saves asynchronously, and displays a server error?",
-        "Drive the form through user interactions and assert visible validation, pending, error, and recovery states. Control responses at the network boundary."
-      ]
-    ]
-  ],
-  [
-    "JavaScript and TypeScript",
-    "Core React",
-    "Closures, promises, `async`/`await`, immutability, and typing component props and API responses.",
-    [
-      [
-        "State types",
-        "How would you model a component’s loading, success, and error states so invalid combinations are harder to represent?",
-        "Use a discriminated union keyed by a status field. Give success its data and error its error value, then narrow on status when rendering."
-      ]
-    ]
-  ]
-];
+<script>
 const groups = ['Core React', 'State & data', 'Application quality'];
 const colors = ['#b9f48b', '#8dd4fa', '#dfb8fa'];
 const initialNodes = groups.flatMap((group, column) => {
@@ -252,7 +113,9 @@ function App() {
           h('button', {type: 'button', disabled: active === topics.length - 1, onClick: () => selectTopic(active + 1)}, 'Next topic')))));
 }
 
-createRoot(document.getElementById('app')).render(h(App));
+if (!document.querySelector('#app :focus-within')) {
+  createRoot(document.getElementById('app')).render(h(App));
+}
 </script>
 </body>
 </html>
