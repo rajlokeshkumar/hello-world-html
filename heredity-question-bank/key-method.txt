@@ -1,0 +1,17 @@
+function matchKey(exam,raw){
+const map={};if(!raw)return map;
+const t=raw.replace(/\r\n?/g,"\n").replace(/^\s*Page \d+ of \d+.*$/gmi,"");
+if(/Answer Keys for Grading|Student Answer Sheet/i.test(t))return map;
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+const numbered=[...t.matchAll(/(?:^|\s)(\d{1,3})[.)]\s*([A-F])(?:[.)]\s+|[ \t]+[-:][ \t]+|(?=\s*(?:\n|$)))([^\n]*)(?=\n|$)/g)];
+const by={};for(const m of numbered){let k=+m[1];(by[k]??=[]).push([m[2],m[3].trim()])}
+const strict=numbered.length>=5&&Object.values(by).every(v=>v.length===1)&&!/\bwhich of the following\b|\banswer keys for grading\b/i.test(t)&&!/^\s*[a-f][.)]\s+/im.test(t);
+for(const q of exam.questions){let candidates=by[q.n]||[];let opt=[...q.q.matchAll(/(?:^|\n)\s*([a-f])[.)]\s+([^\n]*(?:\n(?!\s*[a-f][.)]\s)[^\n]*)*)/gi)].map(m=>[m[1].toUpperCase(),m[2].trim()]);if(opt.length<2)continue;
+let hits=[];for(const [letter,detail] of candidates){let o=opt.find(x=>x[0]===letter);if(!o)continue;let a=norm(detail),b=norm(o[1]);let exact=a.length>=4&&(b.startsWith(a)||a.startsWith(b))&&Math.min(a.length,b.length)>=4;
+if(exact||(strict&&q.s===1&&candidates.length===1&&!detail))hits.push(letter+" — "+o[1].split("\n")[0].trim());}
+if(new Set(hits).size===1)map[q.s+":"+q.n]=hits[0];
+}return map;
+}
+async function keyBatch(exams,tools,link_id){
+return Promise.all(exams.map(async e=>{if(!e.key||!e.questions.length)return {id:e.id,answers:{}};try{let r=await tools.mcp__Google_Drive__fetch({url:"https://drive.google.com/file/d/"+e.key+"/view",link_id});return {id:e.id,answers:matchKey(e,r.result.content||"")}}catch{return {id:e.id,answers:{}}}}));
+}
