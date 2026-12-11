@@ -1,0 +1,42 @@
+function parseExam(source, raw){
+const clean=raw.replace(/\r\n?/g,"\n").replace(/\uFEFF/g,"").replace(/(?:[\s\S]*?)(?=^1[.)]\s)/m,m=>m.length<6000?"":m)
+.replace(/https?:\/\/[^\s]+/g,"").replace(/^\s*(?:Page \d+ of \d+|[^\n]*scilympiad\.com[^\n]*|[^\n]*Student Answer Sheet[^\n]*|[^\n]*Answer Keys for Grading[^\n]*|[^\n]*Team #:[^\n]*|[^\n]*@[\w.-]+\.[a-z]{2,}[^\n]*)\s*$/gmi,"");
+const marked=clean.replace(/(\d+\/\d+)(?=\d+\.\s*\(\d+(?:\.\d+)?\s*pts?\))/gi,"$1\n");
+const candidates=[...marked.matchAll(/(?:^|\n)\s*(\d{1,3})[.)]\s+(?=\S)/g)];
+const result=[];let last=0,section=1;
+const rules=[
+["Laboratory techniques",/\b(?:PCR|polymerase chain reaction|electrophoresis|western blot|southern blot|northern blot|Sanger|sequencing|CRISPR|restriction enzyme|gel band|DNA fingerprint|laboratory technique|thermocycler|primer annealing|cloning|transformation|plasmid vector|DNA extraction|ELISA|microarray|Taq polymerase)\b/gi],
+["Population and evolutionary genetics",/\b(?:Hardy.?Weinberg|allele frequenc|genotype frequenc|genetic drift|founder effect|bottleneck|gene flow|natural selection|selection coefficient|relative fitness|evolution|population|heterozygote advantage|migration|random mating|speciation|inbreeding coefficient)\w*/gi],
+["Mitosis and meiosis",/\b(?:mitosis|meiosis|mitotic|meiotic|anaphase|metaphase|telophase|prophase|prometaphase|cytokinesis|centrosome|kinetochore|microtubule|nondisjunction|karyotype|trisomy|monosomy|chromatid|cell cycle|spindle|haploid|diploid|chromosome number|interphase|cyclin|centromere)\w*/gi],
+["Gene to protein",/\b(?:transcription|translation|codon|anticodon|ribosome|amino acid|polypeptide|mRNA|tRNA|rRNA|operon|promoter|operator|intron|exon|splicing|RNA polymerase|gene expression|transcription factor|peptide bond|central dogma|protein synthesis|poly.?A tail|enhancer)\w*/gi],
+["Mendelian inheritance",/\b(?:Mendel|Punnett|pedigree|crossbreed|crossed|crossing|testcross|dihybrid|monohybrid|dominant|recessive|phenotyp|genotyp|heterozyg|homozyg|inheritance|offspring|allele|epistasis|complementation|linkage|recombination frequency|blood type|sex.linked|autosomal|gametes|parental|progeny)\w*/gi],
+["Molecular biology",/\b(?:DNA|RNA|nucleotide|nucleoside|replication|helicase|ligase|primase|topoisomerase|polymerase|Chargaff|purine|pyrimidine|base pair|nucleosome|histone|chromatin|mutation|phosphodiester|hydrogen bond|double helix|telomere|Okazaki|genome|methylation)\w*/gi]];
+for(let i=0;i<candidates.length;i++){const m=candidates[i];let num=+m[1];let q=marked.slice(m.index+m[0].length,candidates[i+1]?.index??marked.length).trim();
+if(num<=last){if(num===1){section++;last=0}else continue;}last=num;
+q=q.replace(/^\(\s*\d+(?:\.\d+)?\s*(?:pts?|points?)\s*\)\s*/i,"").replace(/\n\s*(?:Instructions|Introduction|Materials allowed|Calculators:|Time:|Tiebreakers?:|Thank you for taking|© |DO NOT OPEN|Team Number|School\/Team Name|Heredity B - Heredity|Heredity B - \d{4}|Answer Sheet|Page \d+).*$/gmi,"").replace(/\n{3,}/g,"\n\n").trim();
+if(q.length<18||q.length>2600||!/[a-z]{3}/i.test(q)||/^[A-F]\s*$/.test(q)||/^(?:points|name:|team number|school name|instructions)/i.test(q))continue;
+if(/(?:@[\w.-]+\.[a-z]{2,}|student name:|team number:)/i.test(q))continue;
+const stem=q.split(/\n\s*[a-f][.)]\s+/i)[0];
+let scores=rules.map(([name,rx],j)=>({name,score:((stem.match(rx)||[]).length*3)+((q.match(rx)||[]).length),j})).sort((a,b)=>b.score-a.score||a.j-b.j);
+if(!scores[0].score)continue;
+const figure=/\b(?:diagram|figure|image|pictured|shown|illustrat|above|below|previous question|following table|following graph|refer to|this pedigree|this karyotype)\w*/i.test(stem);
+result.push({n:num,s:section,t:scores[0].name,q,figure});
+}
+return result;
+}
+function parseKey(raw){const map={}; if(!raw)return map; const t=raw.replace(/\r\n?/g,"\n");
+if(/Answer Keys for Grading|Student Answer Sheet/.test(t))return map;
+const lines=t.split("\n"); let found=[];
+for(const line of lines){const m=line.match(/^\s*(\d{1,3})[.)]\s*([A-F](?:\s*[,/&]\s*[A-F]){0,4})(?:[.)]\s+|\s*$|\s*[-:]\s+)(.*)$/i);if(m&&m[2]===m[2].toUpperCase())found.push([+m[1],m[2],m[3].trim()]);}
+if(found.length<5)return map;
+const counts={};for(const [n] of found)counts[n]=(counts[n]||0)+1;
+for(const [n,a,detail] of found){if(counts[n]===1)map[n]=a+(detail?" — "+detail:"");}
+return map;
+}
+async function importBatch(specs, tools, link_id){
+const result=await Promise.all(specs.map(async x=>{const [year,name,id,key,flag]=x;const base={year,name,id,key:key||null,flag:flag||null};
+if(flag==="graded"||flag==="duplicate")return {...base,status:"Reference only",questions:[]};
+try{const r=await tools.mcp__Google_Drive__fetch({url:"https://drive.google.com/file/d/"+id+"/view",link_id});const raw=r.result.content||"";const questions=parseExam(base,raw);
+return {...base,status:raw.trim()?(questions.length?"Imported; automated topic grouping":"Source readable; numbered questions not reliably extracted"):"Text unavailable",questions};
+}catch(e){return {...base,status:"Unable to extract source text",questions:[]}}}));return result;
+}
