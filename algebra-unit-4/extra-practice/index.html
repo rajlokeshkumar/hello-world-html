@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit 4 | Extra Practice</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172b40;font:16px/1.55 system-ui,sans-serif}header{background:#173a56;color:white;padding:22px max(5vw,20px)}header a{color:#bce6e5}h1,h2,h3{line-height:1.25}main{max-width:1100px;margin:auto;padding:20px}button{font:inherit;cursor:pointer;background:white;color:#173a56;border:1px solid #b6cadb;border-radius:8px;padding:8px 12px}button.active{background:#176b79;color:white}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dce5ed;border-radius:12px;padding:16px;break-inside:avoid}.card h3{font-size:17px;margin:0 0 10px}.graph{display:block;width:100%;max-width:330px;margin:auto;height:auto}label{display:block;font-size:14px;font-weight:650;margin:7px 0}input,textarea{width:100%;font:inherit;border:1px solid #8ba0b4;border-radius:6px;padding:8px}details{margin-top:12px}summary{cursor:pointer;color:#176b79;font-weight:650}.answer{background:#e8f5f3;padding:10px;border-radius:6px;white-space:pre-line}.section{grid-column:1/-1;margin:14px 0 0}.note{color:#49677d}.key .card input,.key .card textarea{display:none}@media(max-width:650px){.cards{grid-template-columns:1fr}}@media print{header,.toolbar,.note,summary{display:none}body{background:white;font-size:11pt}main{padding:0}.cards{gap:8px}.card{padding:8px;border:1px solid #aaa}.graph{max-width:240px}input,textarea{border:0;border-bottom:1px solid #555;border-radius:0;padding:4px}details:not([open]){display:none}.key details{display:block}.section{break-after:avoid}}
+</style></head><body><header><a href="../">← Unit 4 home</a> <h1>Extra Practice Worksheets</h1><p>72 questions from the three practice worksheets. Work independently, then reveal answers.</p></header><main><div class="toolbar" id="tabs"></div><div class="toolbar"><button onclick="printMode(false)">Print / save questions as PDF</button><button onclick="printMode(true)">Print / save answer key</button><button onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">Show all answers</button><button onclick="document.querySelectorAll('details').forEach(d=>d.open=false)">Hide all answers</button></div><h2 id="heading"></h2><p id="instructions"></p><p class="note">Filled dots are included; open dots are excluded; arrows indicate continuation. Your entries stay in this browser.</p><div class="cards" id="cards"></div></main><script>
+const L=(...p)=>({t:'line',p}),D=(...p)=>({t:'dot',p}),O=(...p)=>({t:'open',p}),E=(x,y,rx,ry)=>({t:'ellipse',x,y,rx,ry}),A=(a,b)=>({t:'arrow',a,b}),F=(a,b,fn,swap=false)=>({t:'curve',a,b,fn,swap});
+const both=(p)=>[L(...p),D(p[0],p[p.length-1])],ray=(p,first,last)=>[L(...p),...(first?[A(p[0],p[1])]:[D(p[0])]),...(last?[A(p[p.length-1],p[p.length-2])]:[D(p[p.length-1])])];
+const real='All real numbers';
+const standard=[
+[ray([[-1,8],[3,1],[-2,-8]],true,true),'x ≤ 3',real],
+[ray([[-5,3],[-2,-1],[8,4]],false,true),'x ≥ -5','y ≥ -1'],
+[both([[-7,-4],[-3,2],[-1,-3],[2,6],[5,-1],[7,3]]),'-7 ≤ x ≤ 7','-4 ≤ y ≤ 6'],
+[[F(-8,8,y=>5-y*y/8,true),A([-3,-8],[-1,-6.93]),A([-3,8],[-1,6.93])],'x ≤ 5',real],
+[[E(-2,1,3,5)],'-5 ≤ x ≤ 1','-4 ≤ y ≤ 6'],
+[both([[-4,-2],[-1,-2],[0,4],[2,-4],[4,6],[6,6]]),'-4 ≤ x ≤ 6','-4 ≤ y ≤ 6'],
+[[E(2,-1,4,4)],'-2 ≤ x ≤ 6','-5 ≤ y ≤ 3'],
+[ray([[-8,-3],[1,2],[6,0]],true,false),'x ≤ 6','y ≤ 2'],
+[ray([[3,-8],[3,8]],true,true),'x = 3',real],
+[[E(0,-2,6,3)],'-6 ≤ x ≤ 6','-5 ≤ y ≤ 1'],
+[ray([[-8,5],[8,-3]],true,true),real,real],
+[[E(-1,2,5,5)],'-6 ≤ x ≤ 4','-3 ≤ y ≤ 7'],
+[ray([[3,8],[-2,0],[3,-8]],true,true),'x ≥ -2',real],
+[ray([[-8,5],[-1,-2],[5,1]],true,false),'x ≤ 5','y ≥ -2'],
+[both([[-6,1],[-4,-5],[-1,3],[1,-2],[4,7],[7,0]]),'-6 ≤ x ≤ 7','-5 ≤ y ≤ 7'],
+[[F(-8,8,y=>-4+y*y/8,true),A([4,-8],[2,-6.93]),A([4,8],[2,6.93])],'x ≥ -4',real],
+[[E(1,-2,3,5)],'-2 ≤ x ≤ 4','-7 ≤ y ≤ 3'],
+[both([[-6,5],[-3,5],[-2,-4],[0,1],[2,-6],[5,-6]]),'-6 ≤ x ≤ 5','-6 ≤ y ≤ 5'],
+[[E(-3,2,4,4)],'-7 ≤ x ≤ 1','-2 ≤ y ≤ 6'],
+[ray([[-6,-1],[-2,3],[8,-2]],false,true),'x ≥ -6','y ≤ 3'],
+[ray([[-5,-8],[-5,8]],true,true),'x = -5',real],
+[[E(1,1,6,2)],'-5 ≤ x ≤ 7','-1 ≤ y ≤ 3'],
+[ray([[-8,-6],[8,6]],true,true),real,real],
+[[E(2,-2,5,5)],'-3 ≤ x ≤ 7','-7 ≤ y ≤ 3']
+];
+const varied=[
+[[F(-1-Math.sqrt(10),-1+Math.sqrt(10),x=>(x+1)**2-3),A([-1-Math.sqrt(10),7],[-3.8,5]),A([-1+Math.sqrt(10),7],[1.8,5])],real,'y ≥ -3'],
+[[F(1-Math.sqrt(22),1+Math.sqrt(22),x=>4-.5*(x-1)**2),A([1-Math.sqrt(22),-7],[-3.2,-5]),A([1+Math.sqrt(22),-7],[5.2,-5])],real,'y ≤ 4'],
+[ray([[-7.6,3],[7.6,3]],true,true),real,'y = 3'],
+[[D([-6,2],[-2,-4],[1,5],[5,2],[7,-1])],'{-6, -2, 1, 5, 7}','{-4, -1, 2, 5}'],
+[[L([-6,-3],[-2,-3]),L([-2,0],[2,0]),L([2,4],[6,4]),D([-6,-3],[-2,0],[2,4],[6,4]),O([-2,-3],[2,0])],'-6 ≤ x ≤ 6','{-3, 0, 4}'],
+[[F(-6,6,x=>3*Math.cos(Math.PI*x/4)),D([-6,0],[6,0])],'-6 ≤ x ≤ 6','-3 ≤ y ≤ 3'],
+[[F(-6,4,x=>-2+Math.sqrt(Math.max(0,25-(x+1)**2))),D([-6,-2],[4,-2])],'-6 ≤ x ≤ 4','-2 ≤ y ≤ 3'],
+[[F(-3,5,x=>2-Math.sqrt(Math.max(0,16-(x-1)**2))),O([-3,2],[5,2])],'-3 < x < 5','-2 ≤ y < 2'],
+[[L([-6,-3],[1,6],[5,-3],[-6,-3])],'-6 ≤ x ≤ 5','-3 ≤ y ≤ 6'],
+[[L([-5,1],[0,-4],[5,1],[0,6],[-5,1])],'-5 ≤ x ≤ 5','-4 ≤ y ≤ 6'],
+[[L([-5,-4],[-5,2],[4,2],[4,-4],[-5,-4])],'-5 ≤ x ≤ 4','-4 ≤ y ≤ 2'],
+[[...both([[-7,-5],[-3,-2]]),...both([[1,2],[6,6]])],'-7 ≤ x ≤ -3 or 1 ≤ x ≤ 6','-5 ≤ y ≤ -2 or 2 ≤ y ≤ 6'],
+[[L([-5,-4],[5,6]),O([-5,-4],[5,6])],'-5 < x < 5','-4 < y < 6'],
+[[L([-6,5],[4,-3]),O([-6,5]),D([4,-3])],'-6 < x ≤ 4','-3 ≤ y < 5'],
+[[F(-Math.cbrt(56),4,x=>x**3/8-1),A([-Math.cbrt(56),-8],[-3.5,-6.36]),A([4,7],[3.7,5.33])],real,real],
+[[F(-5,7.5,x=>-2+2*Math.sqrt(x+5)),D([-5,-2]),A([7.5,-2+2*Math.sqrt(12.5)],[6.5,-2+2*Math.sqrt(11.5)])],'x ≥ -5','y ≥ -2'],
+[[L([-3,-2],[7.6,-2]),O([-3,-2]),A([7.6,-2],[6,-2])],'x > -3','y = -2'],
+[ray([[2,4],[2,-7.6]],false,true),'x = 2','y ≤ 4'],
+[[L([-7.4,-6.4],[-3,-2]),L([2,3],[6.4,7.4]),A([-7.4,-6.4],[-3,-2]),A([6.4,7.4],[2,3]),D([-3,-2]),O([2,3])],'x ≤ -3 or x > 2','y ≤ -2 or y > 3'],
+[[L([-6,-5],[6,7]),D([-6,-5],[6,7]),O([1,2])],'-6 ≤ x < 1 or 1 < x ≤ 6','-5 ≤ y < 2 or 2 < y ≤ 7'],
+[[L([-6,-2],[-2,4],[1,1],[5,6]),D([-6,-2],[1,1]),O([5,6])],'-6 ≤ x < 5','-2 ≤ y < 6'],
+[[F(-7,1,x=>1+(x+3)**2/4),D([-7,5],[1,5],[5,-4])],'-7 ≤ x ≤ 1 or x = 5','1 ≤ y ≤ 5 or y = -4'],
+[[F(-3,5,x=>5-(x-1)**2/4),D([-3,1],[5,1]),O([1,5])],'-3 ≤ x < 1 or 1 < x ≤ 5','1 ≤ y < 5'],
+[[L([-3,-5],[-3,2]),O([-3,-5]),D([-3,2],[4,6])],'x = -3 or x = 4','-5 < y ≤ 2 or y = 6']
+];
+const fn=[
+['A. Evaluate','f(x) = 2x + 1','-5, 1, 9'],['','g(x) = 7 − 4x','19, 7, -9'],['','h(x) = −5x','15, 0, -20'],['','p(x) = x/2 + 3','1.5, 3, 5'],['','m(x) = 3x − 8','-17, -8, 4'],['','r(x) = x² − 2','7, -2, 14'],
+['B. Interpret','Let B(t) be the number of books borrowed from a library t hours after 9 A.M. Explain B(2) = 18.','At 11 A.M., 18 books are borrowed.'],['','Explain B(3) = B(5).','At noon and 2 P.M., the number of books borrowed is the same.'],['','Explain B(k) = 0.','At k hours after 9 A.M., the number of books borrowed is zero.'],
+['C. Solve for x','f(x) = 8x; f(x) = −40','8x = −40; x = −5'],['','g(x) = −4x; g(x) = 18','−4x = 18; x = −4.5'],['','h(x) = 5x + 2; h(x) = 22','5x + 2 = 22; x = 4'],['','p(x) = 17 − 3x; p(x) = −4','17 − 3x = −4; x = 7'],['','q(x) = x/2 − 6; q(x) = −2','x/2 = 4; x = 8'],
+['D. Read graphs','Find x when f(x) = 3. Find f(4).','x = −2; f(4) = −3',both([[-4,5],[5,-4]])],
+['','Find all x when f(x) = 2. Find f(−1).','x = −3 or 1; f(−1) = 0',both([[-4,3],[-1,0],[4,5]])],
+['','Find all x when f(x) = 1. Find f(0).','x = −2 or 2; f(0) = −3',[F(-2.6,2.6,x=>x*x-3),D([-2.6,3.76],[2.6,3.76])]],
+['','Find all x when f(x) = 3. Find f(4).','−1 ≤ x ≤ 2; f(4) = 0',both([[-4,-2],[-1,3],[2,3],[4,0]])],
+['','Find all x when f(x) = 2. Find f(−2).','x = −4 or 2; f(−2) = −3',[D([-4,2],[-2,-3],[0,1],[2,2],[4,-1])]],
+['','Find x when f(x) = 4. Find f(0).','x = 2; f(0) = −1',both([[-4,-4],[-2,1],[0,-1],[2,4],[4,2]])],
+['E. Word problems','Swimming lessons: S(m) = 24m + 36 represents total cost in dollars for m months, including registration. (a) Cost after 5 months? (b) How many months for $204?','(a) $156 (24 × 5 + 36)\n(b) 7 months ((204 − 36)/24)'],
+['','Water tank: W(t) = 90 − 6t represents liters left t minutes after draining starts (0–15 minutes). (a) Water after 8 minutes? (b) When will 30 liters remain?','(a) 42 liters\n(b) 10 minutes'],
+['','Reading challenge: P(d) = 15d + 20 represents total pages read d days after starting a schedule. (a) Pages after 6 days? (b) When will the total reach 155 pages?','(a) 110 pages\n(b) 9 days'],
+['','School fundraiser: R(n) = 7.50n represents revenue in dollars from n tickets. (a) Revenue for 18 tickets? (b) How many tickets to earn $210?','(a) $135\n(b) 28 tickets']
+];
+function graph(data,s=8){
+const size=300,pad=24,k=(size-2*pad)/(2*s),X=x=>150+k*x,Y=y=>150-k*y,xy=p=>X(p[0])+','+Y(p[1]);let a='<svg class="graph" viewBox="0 0 300 300" role="img" aria-label="Coordinate plane practice graph"><rect x="0" y="0" width="300" height="300" fill="white"/>';
+for(let i=-s;i<=s;i++){let z=i===0?'#64748b':'#d5dee5';a+='<path d="M'+X(i)+' 24V276 M24 '+Y(i)+'H276" stroke="'+z+'" stroke-width="'+(i===0?1.4:.75)+'"/>';if(i&&i%2===0)a+='<text x="'+X(i)+'" y="163" font-size="10" text-anchor="middle" fill="#475569">'+i+'</text><text x="145" y="'+(Y(i)+3)+'" font-size="10" text-anchor="end" fill="#475569">'+i+'</text>'}
+a+='<text x="285" y="146" font-size="12">x</text><text x="155" y="15" font-size="12">y</text>';
+const ink='#14212b';for(const d of data){if(d.t==='line'||d.t==='curve'){let p=d.p;if(d.t==='curve'){p=Array.from({length:161},(_,i)=>{let v=d.a+(d.b-d.a)*i/160;return d.swap?[d.fn(v),v]:[v,d.fn(v)]});if(d.a<0&&d.b>0&&!d.swap){/* dense continuous curve */}}a+='<polyline points="'+p.map(xy).join(' ')+'" fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round"/>'}else if(d.t==='ellipse'){a+='<ellipse cx="'+X(d.x)+'" cy="'+Y(d.y)+'" rx="'+d.rx*k+'" ry="'+d.ry*k+'" fill="none" stroke="'+ink+'" stroke-width="2.5"/>'}else if(d.t==='dot'||d.t==='open'){for(const p of d.p)a+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4" fill="'+(d.t==='open'?'white':ink)+'" stroke="'+ink+'" stroke-width="1.8"/>'}else if(d.t==='arrow'){let x=X(d.a[0]),y=Y(d.a[1]),dx=x-X(d.b[0]),dy=y-Y(d.b[1]),len=Math.hypot(dx,dy);dx/=len;dy/=len;a+='<polygon points="'+x+','+y+' '+(x-10*dx+4*dy)+','+(y-10*dy-4*dx)+' '+(x-10*dx-4*dy)+','+(y-10*dy+4*dx)+'" fill="'+ink+'"/>'}}
+return a+'</svg>'}
+const titles=['Domain & Range — School-style','Domain & Range — Varied graphs','Function Notation'];let tab=1;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function field(i,n,title){const id='unit4-extra-'+tab+'-'+i+'-'+n;let val='';try{val=localStorage.getItem(id)||''}catch{}return '<label>'+title+'<input aria-label="'+title+'" data-save="'+id+'" value="'+esc(val)+'"></label>'}
+function show(t){tab=t;document.getElementById('tabs').innerHTML=titles.map((x,i)=>'<button class="'+(i===tab?'active':'')+'" onclick="show('+i+')">'+x+' (24)</button>').join('');document.getElementById('heading').textContent=titles[t];document.getElementById('instructions').textContent=t===2?'Evaluate, interpret, solve, read the graphs, and apply function notation. Show your work.':'Determine the domain and range of every relation. Use inequalities, set notation, or all real numbers.';
+let content='';if(t!==2){(t===0?standard:varied).forEach((q,i)=>{if(i===0||i===12)content+='<h3 class="section">Set '+(i===0?1:2)+'</h3>';content+='<article class="card"><h3>Question '+(i+1)+'</h3>'+graph(q[0])+field(i,0,'Domain')+field(i,1,'Range')+'<details><summary>Reveal answer</summary><div class="answer">'+esc('Domain: '+q[1]+'\nRange: '+q[2])+'</div></details></article>'})}else{fn.forEach((q,i)=>{if(q[0])content+='<h3 class="section">'+q[0]+(i===0?' — x = −3, 0, 4':i===9?' — find the input':'')+'</h3>';content+='<article class="card"><h3>Question '+(i+1)+'</h3><p>'+esc(q[1])+'</p>'+(q[3]?graph(q[3],5):'')+(i<6?field(i,0,'x = −3')+field(i,1,'x = 0')+field(i,2,'x = 4'):i>=14?field(i,0,'First answer')+field(i,1,'Second answer'):field(i,0,'Your answer'))+'<details><summary>Reveal answer</summary><div class="answer">'+esc(q[2])+'</div></details></article>'})}document.getElementById('cards').innerHTML=content;document.querySelectorAll('[data-save]').forEach(el=>el.addEventListener('input',()=>{try{localStorage.setItem(el.dataset.save,el.value)}catch{}}))}
+function printMode(key){const ds=[...document.querySelectorAll('details')],prev=ds.map(d=>d.open);ds.forEach(d=>d.open=key);document.body.classList.toggle('key',key);window.print();document.body.classList.remove('key');ds.forEach((d,i)=>d.open=prev[i])}
+show(2);
+</script></body></html>
